@@ -1,4 +1,4 @@
-import { stripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PRICE_TO_TIER } from "@/lib/constants";
 import { NextResponse } from "next/server";
@@ -10,6 +10,10 @@ export async function POST(request: Request) {
   if (!signature) {
     return NextResponse.json({ error: "Missing signature" }, { status: 400 });
   }
+
+  // Resolved outside the try so a missing STRIPE_SECRET_KEY surfaces as a
+  // clear server error rather than being reported as an invalid signature.
+  const stripe = getStripe();
 
   let event;
   try {
