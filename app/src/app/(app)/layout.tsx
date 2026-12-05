@@ -25,18 +25,38 @@ import {
 import { useSubscription } from "@/hooks/useSubscription";
 import { useTheme } from "@/hooks/useTheme";
 
-const sidebarLinks = [
-  { href: "/search", label: "Search", icon: Search },
-  { href: "/trips", label: "Trips", icon: Briefcase },
-  { href: "/multi-city", label: "Multi-City", icon: Route },
-  { href: "/explore", label: "Explore", icon: Globe },
-  { href: "/calendar", label: "Calendar", icon: CalendarDays },
-  { href: "/advisor", label: "AI Advisor", icon: Sparkles },
-  { href: "/weekends", label: "Weekends", icon: Sun },
-  { href: "/watches", label: "Watches", icon: Eye },
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/referrals", label: "Refer", icon: Gift },
-  { href: "/settings", label: "Settings", icon: Settings },
+const sidebarGroups = [
+  {
+    label: "Find Flights",
+    links: [
+      { href: "/search", label: "Search", icon: Search },
+      { href: "/explore", label: "Explore", icon: Globe },
+      { href: "/calendar", label: "Calendar", icon: CalendarDays },
+      { href: "/weekends", label: "Weekends", icon: Sun },
+    ],
+  },
+  {
+    label: "Your Trips",
+    links: [
+      { href: "/trips", label: "Saved Trips", icon: Briefcase },
+      { href: "/watches", label: "Price Watches", icon: Eye },
+      { href: "/multi-city", label: "Multi-City", icon: Route },
+    ],
+  },
+  {
+    label: "Tools",
+    links: [
+      { href: "/advisor", label: "AI Advisor", icon: Sparkles },
+      { href: "/referrals", label: "Refer Friends", icon: Gift },
+    ],
+  },
+  {
+    label: "Account",
+    links: [
+      { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/settings", label: "Settings", icon: Settings },
+    ],
+  },
 ];
 
 export default function AppLayout({
@@ -89,29 +109,39 @@ export default function AppLayout({
             )}
           </button>
 
-          {sidebarLinks.map((link) => {
-            const isActive = pathname?.startsWith(link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors whitespace-nowrap ${
-                  isActive
-                    ? "bg-blue-500/15 text-blue-400"
-                    : "text-muted-foreground hover:text-foreground hover:bg-white/5"
-                }`}
-              >
-                <link.icon className="size-5 shrink-0" />
-                <span
-                  className={`transition-opacity duration-200 ${
-                    sidebarExpanded ? "opacity-100" : "opacity-0"
-                  }`}
-                >
-                  {link.label}
-                </span>
-              </Link>
-            );
-          })}
+          {sidebarGroups.map((group, gi) => (
+            <div key={group.label}>
+              {gi > 0 && <div className="my-2 mx-3 h-px bg-white/5" />}
+              {sidebarExpanded && (
+                <div className="px-3 pt-1 pb-1 text-[10px] uppercase tracking-wider text-slate-600 font-medium">
+                  {group.label}
+                </div>
+              )}
+              {group.links.map((link) => {
+                const isActive = pathname?.startsWith(link.href);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors whitespace-nowrap ${
+                      isActive
+                        ? "bg-blue-500/15 text-blue-400"
+                        : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                    }`}
+                  >
+                    <link.icon className="size-5 shrink-0" />
+                    <span
+                      className={`transition-opacity duration-200 ${
+                        sidebarExpanded ? "opacity-100" : "opacity-0"
+                      }`}
+                    >
+                      {link.label}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
           {/* Admin link — only for admins */}
           {sub.is_admin && (
             <>
