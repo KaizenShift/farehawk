@@ -53,7 +53,7 @@ export async function POST(request: Request) {
   // Check cache (30-min TTL)
   const cacheKey = crypto
     .createHash("md5")
-    .update(JSON.stringify({ ...body, _type: "nearby" }))
+    .update("nearby:" + JSON.stringify(body))
     .digest("hex");
   const { data: cached } = await admin
     .from("search_cache")

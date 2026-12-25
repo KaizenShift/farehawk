@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getStripe } from "@/lib/stripe";
+import { PRICE_TO_TIER } from "@/lib/constants";
 import { NextResponse } from "next/server";
 
 const ALLOWED_ORIGINS = [
@@ -24,6 +25,12 @@ export async function POST(request: Request) {
   if (!priceId) {
     return NextResponse.json(
       { error: "priceId is required" },
+      { status: 400 }
+    );
+  }
+  if (!Object.hasOwn(PRICE_TO_TIER, priceId)) {
+    return NextResponse.json(
+      { error: "That plan is not available. Please pick one from the pricing page." },
       { status: 400 }
     );
   }

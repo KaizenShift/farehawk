@@ -70,7 +70,7 @@ export async function POST(request: Request) {
   // Check cache
   const cacheKey = crypto
     .createHash("md5")
-    .update(JSON.stringify({ type: "multi-city", ...body }))
+    .update("multi-city:" + JSON.stringify(body))
     .digest("hex");
   const { data: cached } = await admin
     .from("search_cache")

@@ -5,6 +5,10 @@ import { TIER_LIMITS, type PlanTier } from "@/lib/constants";
 import { isAdmin, ADMIN_LIMITS } from "@/lib/admin";
 import { NextResponse } from "next/server";
 
+// Keep in step with WeekendGetawayRequest in api/models/requests.py
+const DEFAULT_WEEKS_AHEAD = 8;
+const MAX_WEEKS_AHEAD = 12;
+
 export async function POST(request: Request) {
   const supabase = await createClient();
   const {
@@ -46,10 +50,15 @@ export async function POST(request: Request) {
   const body = await request.json();
 
   try {
+    const weeksAhead = Math.min(
+      Math.max(Math.trunc(Number(body.weeks_ahead)) || DEFAULT_WEEKS_AHEAD, 1),
+      MAX_WEEKS_AHEAD
+    );
+
     const results = await searchWeekends({
       origin: body.origin,
       max_budget: body.max_budget || null,
-      weeks_ahead: body.weeks_ahead || 8,
+      weeks_ahead: weeksAhead,
       cabin_class: body.cabin_class || "economy",
     });
 

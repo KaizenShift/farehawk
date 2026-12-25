@@ -30,7 +30,17 @@ export const TIER_LIMITS = {
 
 export type PlanTier = keyof typeof TIER_LIMITS;
 
+// The pricing page reads the NEXT_PUBLIC_ names, so those ids are recognised
+// too. The server names win when both are set.
 export const PRICE_TO_TIER: Record<string, PlanTier> = {
+  [process.env.NEXT_PUBLIC_STRIPE_PRICE_PRO_MONTHLY ?? "price_pro_monthly"]:
+    "pro",
+  [process.env.NEXT_PUBLIC_STRIPE_PRICE_PRO_YEARLY ?? "price_pro_yearly"]:
+    "pro",
+  [process.env.NEXT_PUBLIC_STRIPE_PRICE_PREMIUM_MONTHLY ??
+  "price_premium_monthly"]: "premium",
+  [process.env.NEXT_PUBLIC_STRIPE_PRICE_PREMIUM_YEARLY ??
+  "price_premium_yearly"]: "premium",
   [process.env.STRIPE_PRICE_PRO_MONTHLY ?? "price_pro_monthly"]: "pro",
   [process.env.STRIPE_PRICE_PRO_YEARLY ?? "price_pro_yearly"]: "pro",
   [process.env.STRIPE_PRICE_PREMIUM_MONTHLY ?? "price_premium_monthly"]:
