@@ -46,7 +46,7 @@ export async function POST(request: Request) {
   // Check cache (6-hour TTL)
   const cacheKey = crypto
     .createHash("md5")
-    .update(JSON.stringify({ ...body, _type: "date-matrix" }))
+    .update("date-matrix:" + JSON.stringify(body))
     .digest("hex");
   const { data: cached } = await admin
     .from("search_cache")

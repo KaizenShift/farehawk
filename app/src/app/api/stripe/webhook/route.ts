@@ -42,7 +42,13 @@ export async function POST(request: Request) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const sub = subscription as any;
       const priceId = sub.items?.data?.[0]?.price?.id;
-      const tier = PRICE_TO_TIER[priceId] || "pro";
+      const tier = PRICE_TO_TIER[priceId];
+      if (!tier) {
+        // Leave any existing plan as it is. Once the price is configured,
+        // resend the event from Stripe to apply it.
+        console.error("Checkout completed with an unrecognised price:", priceId);
+        break;
+      }
 
       await admin
         .from("subscriptions")

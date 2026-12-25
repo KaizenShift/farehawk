@@ -18,6 +18,25 @@ You have access to real-time Google Flights data through FareFlight. When users 
 
 The user's home airport is likely in Canada or the US.`;
 
+const MAX_MESSAGE_LENGTH = 4000;
+const MAX_HISTORY_MESSAGES = 10;
+
+// Keep only recent user and assistant messages, each within the length limit
+function cleanHistory(history: unknown) {
+  if (!Array.isArray(history)) return [];
+  return history
+    .filter(
+      (m) =>
+        (m?.role === "user" || m?.role === "assistant") &&
+        typeof m.content === "string"
+    )
+    .slice(-MAX_HISTORY_MESSAGES)
+    .map((m) => ({
+      role: m.role as string,
+      content: m.content.slice(0, MAX_MESSAGE_LENGTH) as string,
+    }));
+}
+
 export async function POST(request: Request) {
   const supabase = await createClient();
   const {
@@ -49,14 +68,41 @@ export async function POST(request: Request) {
     );
   }
 
+  // Check the message before counting it against the daily limit
+  const body = await request.json().catch(() => null);
+  const message = body?.message;
+
+  if (!message || typeof message !== "string") {
+    return NextResponse.json({ error: "Message is required" }, { status: 400 });
+  }
+
+  if (message.length > MAX_MESSAGE_LENGTH) {
+    return NextResponse.json(
+      {
+        error: `Message is too long. Please keep it under ${MAX_MESSAGE_LENGTH} characters.`,
+      },
+      { status: 400 }
+    );
+  }
+
   // Check daily AI message limit (skip for admins)
   const admin = createAdminClient();
   let countData = 0;
   if (!userIsAdmin) {
-    const { data } = await admin.rpc("increment_ai_message_count", {
+    const { data, error } = await admin.rpc("increment_ai_message_count", {
       p_user_id: user.id,
     });
-    countData = data ?? 0;
+    if (error || typeof data !== "number") {
+      console.error("AI message count unavailable:", error?.message);
+      return NextResponse.json(
+        {
+          error:
+            "The AI Travel Advisor is temporarily unavailable. Please try again later.",
+        },
+        { status: 503 }
+      );
+    }
+    countData = data;
   }
 
   if (!userIsAdmin && countData > limits.ai_messages_per_day) {
@@ -72,18 +118,6 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { message, history } = (await request.json()) as {
-      message: string;
-      history: { role: string; content: string }[];
-    };
-
-    if (!message || typeof message !== "string") {
-      return NextResponse.json(
-        { error: "Message is required" },
-        { status: 400 }
-      );
-    }
-
     const model = limits.ai_model;
 
     // Call OpenAI API
@@ -101,7 +135,7 @@ export async function POST(request: Request) {
           temperature: 0.7,
           messages: [
             { role: "system", content: SYSTEM_PROMPT },
-            ...(history || []).slice(-10),
+            ...cleanHistory(body.history),
             { role: "user", content: message },
           ],
         }),

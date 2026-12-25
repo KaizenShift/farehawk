@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class FlightSearchRequest(BaseModel):
@@ -51,7 +51,7 @@ class DealScoreRequest(BaseModel):
 class WeekendGetawayRequest(BaseModel):
     origin: str
     max_budget: float | None = None
-    weeks_ahead: int = 8
+    weeks_ahead: int = Field(8, ge=1, le=12)
     cabin_class: str = "economy"
 
 

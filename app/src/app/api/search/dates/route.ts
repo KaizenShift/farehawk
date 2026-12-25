@@ -43,7 +43,7 @@ export async function POST(request: Request) {
 
   const cacheKey = crypto
     .createHash("md5")
-    .update(JSON.stringify({ ...body, type: "dates" }))
+    .update("dates:" + JSON.stringify(body))
     .digest("hex");
   const { data: cached } = await admin
     .from("search_cache")
